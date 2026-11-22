@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Подборка фиков</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a reading list — one column of four verdict sections, each a table; fandom chips filter all four at once. */
+:root {
+  --bg: #f6f6f9;
+  --surface: #ffffff;
+  --fg: #1f1d2b;
+  --muted: #625f74;
+  --line: #dcdae6;
+  --accent: #5b3fa8;
+  --good: #1f7a4d;
+  --good-bg: #e2f3ea;
+  --warn: #8a5a00;
+  --warn-bg: #fbefd6;
+  --bad: #a3334a;
+  --bad-bg: #f8e3e8;
+  --none: #5d5b6b;
+  --none-bg: #ebeaf1;
+  --display: "Spectral", Georgia, "Times New Roman", serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141c; --surface: #1d1c27; --fg: #ecebf3; --muted: #a29fb6; --line: #33313f; --accent: #b39df0;
+    --good: #7fd4a6; --good-bg: #183327; --warn: #f0c46b; --warn-bg: #3a2f17; --bad: #f19aae; --bad-bg: #3b1f27;
+    --none: #b9b6c9; --none-bg: #2a2935; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141c; --surface: #1d1c27; --fg: #ecebf3; --muted: #a29fb6; --line: #33313f; --accent: #b39df0;
+  --good: #7fd4a6; --good-bg: #183327; --warn: #f0c46b; --warn-bg: #3a2f17; --bad: #f19aae; --bad-bg: #3b1f27;
+  --none: #b9b6c9; --none-bg: #2a2935; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 56px;
+}
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 36px; }
+header { display: grid; gap: 10px; max-width: 70ch; }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(28px, 4vw, 40px); line-height: 1.1; margin: 0; text-wrap: balance; }
+.lede { color: var(--muted); margin: 0; }
+.meta { font-family: var(--mono); font-size: 12.5px; color: var(--muted); letter-spacing: .02em; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.filters span { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-right: 4px; }
+.chip {
+  font: 500 13px/1 var(--body); color: var(--fg); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 999px; padding: 8px 12px; cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.chip:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+section { display: grid; gap: 12px; }
+.sec-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 14px; }
+h2 { font-family: var(--display); font-weight: 500; font-size: 24px; margin: 0; }
+.count { font-family: var(--mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pill { font: 600 11.5px/1 var(--body); letter-spacing: .06em; text-transform: uppercase; padding: 5px 9px; border-radius: 999px; }
+.p-good { color: var(--good); background: var(--good-bg); }
+.p-pending { background: #f8eed7; color: #634a17; }
+.p-warn { color: var(--warn); background: var(--warn-bg); }
+.p-bad { color: var(--bad); background: var(--bad-bg); }
+.p-none { color: var(--none); background: var(--none-bg); }
+.note { color: var(--muted); margin: 0; max-width: 75ch; font-size: 14px; }
+.table-box { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 620px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; background: var(--bg); position: sticky; top: 0; }
+td.t { font-weight: 600; min-width: 170px; }
+td.t a { color: var(--fg); text-decoration-color: var(--accent); text-underline-offset: 3px; }
+td.t a:hover { color: var(--accent); }
+td.f, td.s { white-space: nowrap; font-size: 13.5px; }
+th.n, td.n { width: 3ch; text-align: right; font-family: var(--mono); font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; padding-right: 4px; }
+td.m { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+td.w { min-width: 260px; }
+.empty { padding: 14px; color: var(--muted); margin: 0; }
+footer { color: var(--muted); font-size: 13.5px; max-width: 75ch; display: grid; gap: 6px; }
+footer p { margin: 0; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="meta">AO3 · фикбук · FanFiction.net · Author.Today · Wattpad — 17 октября 2026</div>
+    <h1>Подборка фиков: что прошло фильтры</h1>
+    <p class="lede">Здесь только полностью оценённые фики: каждый прочитан (начало, середина и конец) и сверен с вашим вкусом по тексту. В каждом есть двигатель — сопротивление, острый юмор или жар. Новые фики добавляются партиями, внизу каждой группы. Каждый прошёл ваши исключения, прочитанное и отвергнутое и оценён по сохранёнкам и любимым меткам.</p>
+  </header>
+
+  <div class="filters" role="group" aria-label="Фандом">
+    <span>Фандом</span>
+    <button class="chip" type="button" id="f-all" data-f="all" aria-pressed="true">Все</button>
+    <button class="chip" type="button" id="f-orv" data-f="ВЧ" aria-pressed="false">Всеведущий читатель</button>
+    <button class="chip" type="button" id="f-tgcf" data-f="БН" aria-pressed="false">Благословение небожителей</button>
+    <button class="chip" type="button" id="f-as" data-f="AS" aria-pressed="false">Alien Stage</button>
+    <button class="chip" type="button" id="f-bl" data-f="BL" aria-pressed="false">Black Lagoon</button>
+    <button class="chip" type="button" id="f-original" data-f="original" aria-pressed="false">Ориджиналы</button>
+  </div>
+
+  <div class="filters" role="group" aria-label="Сайт">
+    <span>Сайт</span>
+    <button class="chip site" type="button" id="s-all" data-s="all" aria-pressed="true">Все</button>
+    <button class="chip site" type="button" id="s-ao3" data-s="AO3" aria-pressed="false">AO3</button>
+    <button class="chip site" type="button" id="s-other" data-s="other" aria-pressed="false">Остальные</button>
+  </div>
+
+  <div id="sections"></div>
+
+  <footer>
+    <p>Отсеяно до этой страницы: по тексту — разбор чувств языком психотерапии, размягчённые колючие герои, «ничего не происходит, кроме отношений», AU-шаблоны, где от канона только имена; детское тело, школьное AU, попаданцы и оригинальные главные герои, YA, селфцест, фан-продолжения, соулмейты, беременность, прямой ООС, ER (кроме Хуа Чэна/Се Ляня), свадьбы и помолвки, ABO, заброшенные, sickfic, dick pics, «очень много флаффа» (просто флафф остаётся), шоубиз и спорт, психология жертв изнасилования; вторая неканонная пара, «один дуется на другого», кризис веры, неканонная мистика, «встречаться, чтобы бросить», «что если бы встретились раньше», перерождения с сохранением воспоминаний, дни рождения, Рождество и Новый год, изменённая механика мира без пометки AU, friends with benefits с самого начала, аналитика отношений и персонажей, драбблы (если так помечены), полиамория во «Всеведущем читателе»; прочитанное и то, что вы назвали неинтересным; фики авторов из вашего стоп-листа.</p>
+    <p>Номера постоянные: у каждого фика свой номер навсегда, на месте убранных — пропуски; можно писать «фик 7 — читала». 18 октября убраны отвергнутые фики и разделы «Под вопросом», «Скорее мимо», «Не оценить»; 20 октября — отвергнутые и прочитанные по вашим отзывам, а все оставшиеся перечитаны по новым правилам (слог, необъяснённые отклонения от канона, проговаривание чувств не по характеру) — снято ещё 24.</p>
+    <p>Если на странице фика увидите метку, которую фильтр отсёк бы, скажите «не моё» с причиной: отмечу фик и предложу метку в исключения.</p>
+  </footer>
+</div>
+
+<script>
+const FANDOMS = { 'ВЧ': 'Всеведущий читатель', 'БН': 'Благословение небожителей', 'AS': 'Alien Stage', 'BL': 'Black Lagoon', 'original': 'Ориджиналы' };
+const SECTIONS = [
+  { id: 'good', title: 'Стоит посмотреть', pill: 'p-good', label: 'сильное совпадение', why: 'Почему вам', note: 'Совпадает с тем, что вы сохраняли или назвали любимым.' },
+  { id: 'original-candidates', title: 'Кандидаты', pill: 'p-pending', label: 'совпадение уточняется', note: 'Ориджиналы из сюжетного поиска. В строках указано, что осталось проверить.' },
+];
+const F = [
+  ['good', 'and if i asked you to look at me, would you?', 'БН', 'AO3', 'Feng Xin/Mu Qing', 'T, завершён, 4 500 слов, англ.', 'Постканон, character study: Фэн Синь лечит ожоги Му Цина', 'https://archiveofourown.org/works/29197611', 0, 4],
+  ['good', 'Стрелы в твоих руках', 'БН', 'AO3', 'Feng Xin/Mu Qing', 'M, завершён, 1 238 слов, рус.', 'Канон, неразрешённое напряжение: Му Цин веками смотрит, как Фэн Синь стреляет из лука', 'https://archiveofourown.org/works/43564252', 0, 6],
+  ['good', 'Под слоем пыли', 'БН', 'AO3', 'Feng Xin/Mu Qing', 'M, завершён, 47 036 слов, рус.', 'Постканон, канон, слоуберн: генерал Наньян построил храм генералу Сюаньчжэню; 47 тыс.', 'https://archiveofourown.org/works/57409900', 0, 13],
+  ['good', 'i\'ll love you in between', 'БН', 'AO3', 'Feng Xin/Mu Qing', 'T, завершён, 1 832 слов, англ.', 'Канон: пять поцелуев и ещё один', 'https://archiveofourown.org/works/27635768', 0, 16],
+  ['good', 'Carved in bone, heart engraved', 'БН', 'AO3', 'Feng Xin/Mu Qing', 'M, завершён, 14 380 слов, англ.', 'Постканон, канон: Му Цин теряет память, Фэн Синь заботится; неразрешённое напряжение', 'https://archiveofourown.org/works/34080763', 0, 17],
+  ['good', 'A Surprise Proliferation of Hua Chengs', 'БН', 'AO3', 'Hua Cheng/Xie Lian (Tian Guan Ci Fu)', 'M, завершён, 21 712 слов, англ.', 'Постканон, канон: проклятие — пять Хуа Чэнов, среди них У Мин', 'https://archiveofourown.org/works/54863824', 0, 20],
+  ['good', 'try again, try again, try again', 'БН', 'AO3', 'Feng Xin/Mu Qing (Tian Guan Ci Fu)', 'T, завершён, 24 398 слов, англ.', 'Постканон: украденный первый поцелуй — и ещё, и ещё', 'https://archiveofourown.org/works/40292739', 0, 21],
+  ['good', 'Further Precautions', 'БН', 'AO3', 'Feng Xin/Mu Qing (Tian Guan Ci Fu)', 'T, завершён, 4 623 слов, англ.', 'Постканон: «поцелуй или неудобства»', 'https://archiveofourown.org/works/31596680', 0, 22],
+  ['good', 'Blow All My Friendships, To Sit In Hell With You.', 'БН', 'AO3', 'Feng Xin/Mu Qing (Tian Guan Ci Fu)', 'T, завершён, 11 995 слов, англ.', '800 лет вместе, но порознь', 'https://archiveofourown.org/works/34936903', 0, 27],
+  ['good', 'The story of how Feng Xin and Mu Qing invented phone sex several thousand years before phones existed', 'БН', 'AO3', 'Feng Xin/Mu Qing (Tian Guan Ci Fu)', 'M, завершён, 1 888 слов, англ.', 'Постканон, канон: «секс по телефону» через массив связи', 'https://archiveofourown.org/works/28248510', 0, 28],
+  ['good', 'upon this altar', 'БН', 'AO3', 'Hua Cheng/Xie Lian (Tian Guan Ci Fu)', 'T, завершён, 6 352 слов, англ.', 'Канон, 3-я книга: hurt/comfort', 'https://archiveofourown.org/works/27943664', 0, 30],
+  ['good', 'Tame to Fortune\'s Blows', 'БН', 'AO3', 'Huā Chéng/Xiè Lián; Ruòyé & Xiè Lián', 'M, завершён, 6 967 слов, англ.', 'Канон глазами Жое: 800 лет рядом с Се Лянем', 'https://archiveofourown.org/works/21774520', 0, 32],
+  ['good', 'heart + bone', 'БН', 'AO3', 'Hua Cheng/Xie Lian (Tian Guan Ci Fu)', 'M, завершён, 84 323 слов, англ.', 'Отклонение от канона: Хуа Чэн не помнит Се Ляня; почти канон; 84 тыс.', 'https://archiveofourown.org/works/35388859', 0, 34],
+  ['good', 'and all the things unsaid, come sweetly to your lips', 'БН', 'AO3', 'Feng Xin/Mu Qing (Tian Guan Ci Fu); Feng Xin & Mu Qing & Xie Lian (Tian Guan Ci Fu)', 'T, завершён, 19 791 слов, англ.', 'Примирение троицы Сяньлэ', 'https://archiveofourown.org/works/28303527', 0, 36],
+  ['good', 'Thorn, meet side', 'БН', 'AO3', 'Feng Xin/Mu Qing (Tian Guan Ci Fu)', 'T, завершён, 1 513 слов, англ.', 'Канон, дни Сяньлэ: Му Цин прокалывает Фэн Синю ухо — неразрешённое напряжение', 'https://archiveofourown.org/works/34430500', 0, 46],
+  ['good', 'На западе неспокойно', 'БН', 'AO3', 'Fēng Xìn/Mù Qíng', 'T, завершён, 11 712 слов, рус.', 'Слоуберн, любовь/ненависть', 'https://archiveofourown.org/works/20107375', 0, 48],
+  ['good', 'Тридцать восемь', 'БН', 'AO3', 'Feng Xin & Mu Qing (Tian Guan Ci Fu); Feng Xin/Mu Qing (Tian Guan Ci Fu)', 'T, завершён, 1 201 слов, рус.', 'Постканон: «тридцать восемь» — кейсфик без кейса', 'https://archiveofourown.org/works/60118009', 0, 50],
+  ['good', 'Apotheosis', 'BL', 'AO3', 'джен', 'M, завершён, 76 289 слов, англ.', 'Постканон, альтернативная концовка: Рок, политика банд, шпионаж; Рок и Реви «всё сложно»; 76 тыс. слов', 'https://archiveofourown.org/works/32670205', 0, 56],
+  ['good', 'Speak, Mirror', 'BL', 'AO3', 'джен', 'M, завершён, 6 342 слов, англ.', 'Канон: задание Балалайки заставляет Реви столкнуться с прошлым', 'https://archiveofourown.org/works/34322', 0, 58],
+  ['good', 'Серьезные подозрения', 'БН', 'AO3', 'Feng Xin/Mu Qing (Tian Guan Ci Fu)', 'G, завершён, 3 726 слов, рус.', 'До канона: Фэн Синь подозревает, что Му Цин — переодетая девчонка', 'https://archiveofourown.org/works/33910123', 0, 60],
+  ['good', 'Утешение', 'БН', 'AO3', 'Feng Xin/Mu Qing (Tian Guan Ci Fu)', 'T, завершён, 4 254 слов, рус.', 'Война в Сяньлэ: Фэн Синь утешает и сам нуждается в утешении', 'https://archiveofourown.org/works/45065029', 0, 61],
+  ['good', 'Чжаньмадао', 'БН', 'AO3', 'Feng Xin/Mu Qing (Tian Guan Ci Fu)', 'T, завершён, 1 478 слов, рус.', 'Постканон: тренировка с оружием, неразрешённое напряжение', 'https://archiveofourown.org/works/48577315', 0, 62],
+  ['good', 'Бог, мурал и кофе', 'БН', 'AO3', 'Hua Cheng/Xie Lian (Tian Guan Ci Fu); Feng Xin & Mu Qing (Tian Guan Ci Fu)', 'G, завершён, 5 598 слов, рус.', 'Современное AU: со стены небоскрёба на Се Ляня смотрит его портрет; Фэн Синь и Му Цин ругаются и помогают; юмор', 'https://archiveofourown.org/works/62517499', 0, 82],
+  ['good', 'Ashes Remain', 'БН', 'AO3', 'Hua Cheng/Xie Lian (Tian Guan Ci Fu); Hua Cheng & Xie Lian (Tian Guan Ci Fu)', 'T, завершён, 8 383 слов, англ.', 'Канон, глазами Хуа Чэна: поединок с богами войны, сожжённые храмы, тоска', 'https://archiveofourown.org/works/50171413', 0, 85],
+  ['good', 'when rome\'s in ruins', 'БН', 'AO3', 'Feng Xin & Mu Qing & Pei Ming; Hua Cheng/Xie Lian (Tian Guan Ci Fu)', 'T, завершён, 6 713 слов, англ.', 'Постканон, комедия: боги войны вынуждены делить один дворец — Пэй Мин, Му Цин, Фэн Синь', 'https://archiveofourown.org/works/31856905', 0, 86],
+  ['good', 'ship it like amazon', 'БН', 'AO3', 'Feng Xin & Mu Qing (Tian Guan Ci Fu); (Pre)', 'T, завершён, 1 233 слов, англ.', 'Карантин-AU: Фэн Синь и Му Цин живут через улицу и ломаются без драк; посылки вместо кулаков; юмор', 'https://archiveofourown.org/works/27547651', 0, 87],
+  ['good', 'rekindling', 'БН', 'AO3', 'Feng Xin & Mu Qing & Xie Lian (Tian Guan Ci Fu); Feng Xin & Mu Qing (Tian Guan Ci Fu)', 'T, завершён, 4 861 слов, англ.', 'Дивёрдженс, глазами Фэн Синя: трио Сяньлэ снова вместе, Фэн Синь и Му Цин препираются', 'https://archiveofourown.org/works/53230921', 0, 89],
+  ['good', 'Агент Се Лянь', 'БН', 'AO3', 'He Xuan/Shi Qingxuan; Huā Chéng/Xiè Lián', 'T, завершён, 34 757 слов, рус.', 'Современное AU: агент Се Лянь ищет пропавшего напарника, Хуа Чэн — торговец оружием; детектив, 35 тыс. слов', 'https://archiveofourown.org/works/22365817', 0, 94],
+  ['good', 'Как не стать Небесным императором', 'БН', 'AO3', 'Hua Cheng/Xie Lian (Tian Guan Ci Fu)', 'T, завершён, 4 806 слов, рус.', 'Постканон, ромком: боги приходят в Пуци просить Се Ляня стать Небесным императором', 'https://archiveofourown.org/works/63526294', 0, 95],
+  ['good', 'Осколки зимнего леса', 'БН', 'AO3', 'Hua Cheng/Xie Lian (Tian Guan Ci Fu); Huā Chéng & Xiè Lián', 'T, завершён, 8 677 слов, рус.', 'Постканон, расследование с юмором: Фэн Синь готовит сюрприз Му Цину, и всё идёт не так', 'https://archiveofourown.org/works/32940283', 0, 99],
+  ['good', 'Богом клянусь', 'БН', 'AO3', 'джен', 'T, завершён, 3 328 слов, рус.', 'Постканон, юмор: три братца идут в Призрачный город мстить Хуа Чэну — Хуа Чэн и Се Лянь глазами чужаков', 'https://archiveofourown.org/works/45487810', 0, 100],
+  ['good', 'Fathom This', 'БН', 'AO3', 'Xie Lian & Yin Yu (Tian Guan Ci Fu); Huā Chéng/Xiè Lián (minor)', 'T, завершён, 8 856 слов, англ.', 'Дивёрдженс: Се Лянь и Инь Юй дружат и ловят призрака-пожирателя невест; Фэн Синь и Му Цин не знают, что с этим делать', 'https://archiveofourown.org/works/34810243', 0, 102],
+  ['good', 'The Quest', 'БН', 'AO3', 'джен', 'G, завершён, 3 825 слов, англ.', 'Постканон, комедия: новый бог клянётся уничтожить двух Бедствий; Пэй Мин старается, Се Лянь троллит', 'https://archiveofourown.org/works/25206457', 0, 104],
+  ['good', '“The Terror of the Heavens"', 'БН', 'AO3', 'Feng Xin & Mu Qing & Xie Lian (Tian Guan Ci Fu); Hua Cheng/Xie Lian (Tian Guan Ci Fu)', 'T, завершён, 1 481 слов, англ.', 'Постканон, юмор: обмен телами — Се Лянь в теле Хуа Чэна приходит на Небеса, Фэн Синь и Му Цин препираются', 'https://archiveofourown.org/works/54791938', 0, 105],
+  ['good', 'Yin Yu & He Xuan: An Unlikely (& Overworked!) Duo', 'БН', 'AO3', 'He Xuan & Yin Yu (Tian Guan Ci Fu); Hua Cheng & Yin Yu (Tian Guan Ci Fu)', 'T, завершён, 2 269 слов, англ.', 'Крэк во время канона: Хэ Сюань в ужасе от того, что Инь Юй работает на Хуа Чэна без оплаты', 'https://archiveofourown.org/works/53258080', 0, 106],
+  ['good', 'Oh my god you should see your faces', 'БН', 'AO3', 'Hua Cheng/Xie Lian (Tian Guan Ci Fu); Feng Xin & Xie Lian (Tian Guan Ci Fu)', 'T, завершён, 2 913 слов, англ.', 'Дивёрдженс, глазами Фэн Синя: Се Ляня отдали Хуа Чэну в заложники, Фэн Синь и Му Цин устраивают «спасение»', 'https://archiveofourown.org/works/61154794', 0, 107],
+  ['good', 'The Ghosts of Puqi Village', 'БН', 'AO3', 'джен', 'T, завершён, 8 011 слов, англ.', 'Глазами Фэн Синя: Се Лянь после третьего вознесения странно спокоен, в Пуци живут чудаки; расследование, трио Сяньлэ', 'https://archiveofourown.org/works/26584906', 0, 109],
+  ['good', 'What\'s Done', 'БН', 'AO3', 'Feng Xin & Mu Qing & Xie Lian (Tian Guan Ci Fu)', 'T, завершён, 4 691 слов, англ.', 'Дивёрдженс, глазами Фэн Синя: Фэн Синь и Му Цин расследуют советника Фан Синя и открывают гроб', 'https://archiveofourown.org/works/58276075', 0, 110],
+  ['good', 'I Get By', 'БН', 'AO3', 'Feng Xin & Mu Qing & Xie Lian (Tian Guan Ci Fu)', 'G, завершён, 2 904 слов, англ.', 'Дивёрдженс: Се Лянь в храме Наньяна случайно молится Фэн Синю, а за ним охотится Лан Цяньцю', 'https://archiveofourown.org/works/36338311', 0, 111],
+  ['good', 'Two Idiots in Love', 'БН', 'AO3', 'Hua Cheng/Xie Lian (Tian Guan Ci Fu)', 'M, завершён, 5 589 слов, англ.', 'Университетское AU (ваша метка): Пэй Мин — главный шиппер, все видят, кроме них; юмор', 'https://archiveofourown.org/works/38912370', 0, 114],
+  ['good', 'I Could Drown Myself in Someone Like You', 'БН', 'AO3', 'Hua Cheng/Xie Lian (Tian Guan Ci Fu)', 'E, завершён, 5 874 слов, англ.', 'Дивёрдженс арки Чёрных Вод: сцена в гробу, но жарче; глазами Хуа Чэна, религиозная вина Се Ляня', 'https://archiveofourown.org/works/65748325', 0, 115],
+  ['good', 'No Good Deed', 'БН', 'AO3', 'Feng Xin/Mu Qing (Tian Guan Ci Fu)', 'M, завершён, 4 309 слов, англ.', 'Фэн Синь тяжело ранен, а Небеса решили, что это сделал Му Цин; суд у Цзюнь У', 'https://archiveofourown.org/works/52936900', 0, 138],
+  ['good', 'a lesson intolerance', 'БН', 'AO3', 'Huā Chéng/Xiè Lián; Hè Xuán & Huā Chéng', 'G, завершён, 5 256 слов, англ.', 'AU соседей (ваша метка): Хэ Сюань открывает дверь — а там Хуа Чэн с розами для его соседа Се Ляня; ядовитый юмор', 'https://archiveofourown.org/works/27908302', 0, 144],
+  ['good', 'Потому что Фэн Синь рядом', 'БН', 'AO3', 'Feng Xin/Mu Qing (Tian Guan Ci Fu)', 'T, завершён, 402 слова, рус.', 'До канона: Фэн Синь случайно попал в Му Цина стрелой и вытаскивает её, Му Цин ругается', 'https://archiveofourown.org/works/28768482', 0, 145],
+  ['good', 'Is he, you know, a follower of Ju Yang?', 'БН', 'AO3', 'Feng Xin/Mu Qing (Tian Guan Ci Fu)', 'T, завершён, 5 223 слова, англ.', 'Постканон: сваха в повозке «молится Цзюйяну» о женихе для Му Цина, а они с Фэн Синем грызутся через массив', 'https://archiveofourown.org/works/33414229', 0, 147],
+  ['good', 'Three (And a Quarter) Men', 'БН', 'AO3', 'Fēng Xìn/Mù Qíng', 'G, завершён, 2 736 слов, англ.', 'Modern AU: Фэн Синь — отец-одиночка, Му Цин отчитывает его за дешёвые подгузники и швыряет пачкой в Пэй Мина', 'https://archiveofourown.org/works/21165617', 0, 148],
+  ['good', 'A Naked Ghost King Before Breakfast', 'БН', 'AO3', 'Hua Cheng/Xie Lian (Tian Guan Ci Fu); Feng Xin/Mu Qing (Tian Guan Ci Fu)', 'T, завершён, 1 427 слов, англ.', 'Постканон: Хуа Чэн не пускает Фэн Синя и Му Цина к Се Ляню; спор о совершенствовании, и у южных генералов свой секрет', 'https://archiveofourown.org/works/32046247', 0, 149],
+  ['good', 'Proof Of Blood', 'ВЧ', 'Wattpad', 'Kim Dokja/Yoo Joonghyuk', 'в процессе (1 глава, обновлён 28.12.2025), ~1 500 слов, англ.', 'Сценарий на три дня связывает раны Ким Докчи и Ю Джунхёка: каждая рана и каждая смерть — на двоих; чтобы выжить, нужна честность, а Докча честным не бывает', 'https://www.wattpad.com/story/405842152', 0, 155],
+  ['good', 'I want to hit you in the mouth. With my mouth. Gently', 'AS', 'AO3', 'Ivan/Till (Alien Stage); Mizi & Till (Alien Stage)', 'G, завершён, 4 560 слов, рус.', 'После 6-го раунда Ивана спасли повстанцы; Тилл не думает о поцелуе — совсем не думает', 'https://archiveofourown.org/works/61148197', 0, 159],
+  ['good', 'Блеск имён', 'AS', 'AO3', 'Ivan/Till (Alien Stage)', 'T, завершён, 2 496 слов, рус.', 'До канона: Урак выбил на шее Тилля своё имя; глазами Тилля, потом глазами Ивана', 'https://archiveofourown.org/works/56075878', 0, 160],
+  ['good', 'Победитель', 'AS', 'AO3', 'Ivan/Till (Alien Stage)', 'T, завершён, 612 слов, рус.', 'Дивёрдженс 6-го раунда: повстанцы успели; Тилл у койки Ивана — «Это я должен тебя убить»', 'https://archiveofourown.org/works/66944419', 0, 161],
+  ['good', 'Insect', 'AS', 'AO3', 'Ivan/Till (Alien Stage)', 'E, завершён, 3 371 слово, рус.', 'Канон-AU, все живы: общая спальня перед финалом, Иван держит себя в руках, Тилл — нет', 'https://archiveofourown.org/works/86406426', 0, 162],
+  ['good', 'Tell Me Your Truth (And We\'ll Be Alright)', 'AS', 'AO3', 'Ivan/Till (Alien Stage)', 'T, завершён, 4 709 слов, англ.', 'Иван выжил; Тилл три дня не входит к нему, а потом орёт: «Why\'d you kiss me then?!»', 'https://archiveofourown.org/works/56614456', 0, 163],
+  ['good', 'Seriously, Comrade?', 'BL', 'AO3', 'джен', 'T, завершён, 3 206 слов, англ.', 'Комедия: «Отель Москва» запирает Балалайку с Борисом в лифте; Рок слушает эту историю за водкой (автор «Never Have I Ever»)', 'https://archiveofourown.org/works/10568916', 0, 164],
+  ['good', 'Revving up the Engine.', 'BL', 'AO3', 'джен', 'T, завершён, 928 слов, англ.', 'Предыстория: Чан забирает юную Реви из тюрьмы и придумывает ей имя, она целится ему в лицо рожком мороженого', 'https://archiveofourown.org/works/16736427', 0, 165],
+  ['good', 'Отчаянный последователь', 'БН', 'AO3', 'Feng Xin/Mu Qing', 'G, завершён, 2 870 слов, рус.', 'Фэн Синь пропал на задании, Му Цин с чжаньмадао прорывается во дворец Наньяна и вливает в него ци', 'https://archiveofourown.org/works/49831996', 0, 166],
+  ['good', 'Нервные срывы и кофе', 'БН', 'AO3', 'Feng Xin/Mu Qing', 'G, завершён, 3 084 слова, рус.', 'Modern AU: Му Цин два часа укладывал сестру, а сосед Фэн Синь начал ремонт; ругань и укачивание под комментарии', 'https://archiveofourown.org/works/44888611', 0, 167],
+  ['good', 'Творец', 'БН', 'AO3', 'Mu Qing/Feng Xin; Hua Cheng/Xie Lian', 'E, завершён, 626 слов, рус.', 'Крэк: Му Цин швыряет Линвэнь свитки с порно про себя и Наньяна — автором оказывается Пэй Мин', 'https://archiveofourown.org/works/79578361', 0, 168],
+  ['good', 'Большой член', 'БН', 'AO3', 'Feng Xin/Mu Qing', 'T, завершён, 599 слов, рус.', 'Смертные поставили Наньяну статую с огромным членом; Му Цин прикрывает её щитом и дразнит, драка разносит храм', 'https://archiveofourown.org/works/54128245', 0, 169],
+  ['good', 'Камень преткновения', 'БН', 'AO3', 'Feng Xin/Mu Qing', 'G, завершён, 369 слов, рус.', 'Му Цин на тренировке крошит мешки с песком и про себя ругает Фэн Синя — ревность через отрицание', 'https://archiveofourown.org/works/45150076', 0, 170],
+  ['good', 'Ненужная информация', 'БН', 'AO3', 'Feng Xin/Mu Qing', 'T, завершён, 633 слова, рус.', 'Глазами Линвэнь: тайный архив эротики, молитвы «генералу Наньяну» и Му Цин, у которого вдруг убыло духовных сил', 'https://archiveofourown.org/works/31498109', 0, 171],
+  ['good', 'Скрывая за кинжалом улыбку.', 'БН', 'AO3', 'Feng Xin/Mu Qing', 'G, завершён, 1 572 слова, рус.', 'Спарринг на саблях: Му Цин дразнит «преданным псом Его Высочества», Фэн Синь бросается его душить', 'https://archiveofourown.org/works/44641975', 0, 172],
+  ['good', 'Storks and Flowers', 'БН', 'AO3', 'Ling Wen & Pei Ming; Hua Cheng/Xie Lian; Feng Xin/Mu Qing', 'G, завершён, англ. (оригинал; есть перевод «Аисты и цветы»)', 'Крэк: Линвэнь учит богов войны арифметике, и выясняется, что никто не знает, откуда берутся дети; Се Лянь троллит', 'https://archiveofourown.org/works/94368936', 0, 173],
+  ['good', 'If they caught you', 'БН', 'AO3', 'Hua Cheng/Xie Lian', 'M, завершён, 5 945 слов, англ.', 'Постканон: гнев Белый Дракон похищает Се Ляня, чтобы выманить Хуа Чэна; Се Лянь прикован к дереву и вежливо комментирует', 'https://archiveofourown.org/works/33040948', 0, 174],
+  ['good', 'The Care and Keeping of Your Sentient Saber', 'БН', 'AO3', 'Hua Cheng/Xie Lian; Hua Cheng & E-ming', 'T, завершён, 1 993 слова, англ.', 'Крэк: Эмин отказывается рубить, пока его не погладит гэгэ; Хуа Чэн жесток с демоном и бессилен перед саблей', 'https://archiveofourown.org/works/18553906', 0, 175],
+  ['good', 'No Water Is Enough', 'БН', 'AO3', 'Hua Cheng/Xie Lian', 'T, завершён, 86 849 слов, англ.', 'Дивёрдженс гл. 210: Цзюнь У забрал прах Хуа Чэна и сделал его своим слугой; Се Лянь отбивает его; 87 тыс.', 'https://archiveofourown.org/works/32270962', 0, 176],
+  ['good', 'heartbreaker, homewrecker', 'БН', 'AO3', 'Hua Cheng/Xie Lian', 'T, завершён, 2 957 слов, англ.', 'Глазами деревенских: взрослый Хуа Чэн — «разлучник», и жители спасают брак Се Ляня от него же', 'https://archiveofourown.org/works/34489582', 0, 177],
+  ['good', 'And so the cycle continues', 'БН', 'AO3', 'He Xuan & Xie Lian; Hua Cheng/Xie Lian', 'T, завершён, 9 792 слова, англ.', 'Дивёрдженс: на гору Юйцзюнь с Се Лянем идёт не Нань Фэн с Фу Яо, а Хэ Сюань в чужом облике — шпионаж и ядовитые доклады Хуа Чэну', 'https://archiveofourown.org/works/25433368', 0, 178],
+  ['good', 'Oasis', 'БН', 'AO3', 'Feng Xin/Mu Qing (Fu Yao/Nan Feng)', 'M, завершён, 3 038 слов, англ.', 'Арка Баньюэ: ночь в пустыне, Фу Яо и Нань Фэн мёрзнут, грызутся и слышат, чем у костра заняты Се Лянь с Сань Ланом', 'https://archiveofourown.org/works/29222823', 0, 179],
+  ['good', 'bind', 'БН', 'AO3', 'Feng Xin/Mu Qing', 'G, завершён, 1 199 слов, англ.', 'Лагерь после Тунлу: Фэн Синь силой стрижёт Му Цину обгоревшие волосы, тот огрызается; лента в финале', 'https://archiveofourown.org/works/23368426', 0, 180],
+  ['good', 'crescent moon shovel', 'БН', 'AO3', 'Hua Cheng/Xie Lian', 'G, завершён, англ. (оригинал; есть перевод «Имей в виду, у меня есть лопата»)', 'Все по очереди приходят к Хуа Чэну с «разговором» о Его Высочестве: Фэн Синь с луком, Му Цин с красными ушами, Хэ Сюань за деньгами', 'https://archiveofourown.org/works/17715083', 0, 181],
+  ['good', 'Разговор в пути', 'БН', 'AO3', 'Hua Cheng/Xie Lian', 'G, завершён, 450 слов, рус.', 'Канон: Хуа Чэн караулит нужную телегу, выспрашивает про «необычайно красивого сборщика мусора» и прихорашивается', 'https://archiveofourown.org/works/29091072', 0, 182],
+  ['good', 'Захват красного короля при игре в сянци', 'БН', 'AO3', 'Hua Cheng/Xie Lian', 'G, завершён, 2 350 слов, рус.', 'Се Лянь «похищает» Хуа Чэна ради алиби, пока Фэн Синь и Му Цин ловят поджигателя храмов; сянци на желания', 'https://archiveofourown.org/works/67765906', 0, 183],
+  ['good', 'Минимализм и расхламление', 'БН', 'AO3', 'Hua Cheng/Xie Lian; He Xuan/Shi Qingxuan', 'T, завершён, 1 180 слов, рус.', 'Ши Цинсюань «расхламляет» храм Се Ляня, Му Цин ломает лишние мётлы, а Хуа Чэн тайно оплачивает выброшенные одежды', 'https://archiveofourown.org/works/44556739', 0, 184],
+  ['good', 'hope blooms, eternal', 'БН', 'AO3', 'джен', 'T, завершён, 1 494 слова, англ.', 'Канон: скучающего Хуа Чэна Хэ Сюань вызывает лично — «It\'s him», третье вознесение Се Ляня', 'https://archiveofourown.org/works/26448955', 0, 185],
+  ['good', 'blood and the water', 'БН', 'AO3', 'He Xuan & Hua Cheng', 'G, завершён, 10 430 слов, англ.', 'Пропущенные сцены: статуя Се Ляня в Тунлу, ужины и перепалки двух Непревзойдённых', 'https://archiveofourown.org/works/27565261', 0, 186],
+  ['good', 'born to love you', 'БН', 'AO3', 'Hua Cheng & Ruoye; Hua Cheng/Xie Lian', 'G, завершён, 1 445 слов, англ.', 'Глазами Жое: лента узнаёт в Сань Лане У Мина (ваша метка — У Мин)', 'https://archiveofourown.org/works/52336948', 0, 187],
+  ['good', 'Adventures in The Kingdom of Banyue: The Play', 'БН', 'AO3', 'Hua Cheng & Xie Lian', 'G, завершён, 2 669 слов, англ.', 'Хуа Чэн во сне заказывает Тянь Шэну и Юй Гаовэю пьесу к Середине Осени — глазами чужака', 'https://archiveofourown.org/works/41621679', 0, 188],
+  ['good', 'Водоворот', 'БН', 'AO3', 'He Xuan & Hua Cheng', 'M, завершён, 7 191 слово, рус.', 'До канона: новорождённый демон Хэ Сюань, голод, первая встреча с Хуа Чэном и игра в кости на долг', 'https://archiveofourown.org/works/20157352', 0, 189],
+  ['good', 'A Ghost at the Door', 'БН', 'AO3', 'He Xuan & Xie Lian', 'G, завершён, англ. (оригинал; есть перевод «Демон на пороге»)', 'Пока Хуа Чэна нет, Хэ Сюань под вуалью приходит к Се Ляню на Тайцан и критикует его кривой домик; утром являются рабочие', 'https://archiveofourown.org/works/33621739', 0, 190],
+  ['good', 'Черный советник', 'БН', 'AO3', 'джен', 'T, завершён, 5 590 слов, рус.', 'До канона глазами Лан Цяньцю: Фан Синь в маске учит его держать меч (автор «Новой тропы»)', 'https://archiveofourown.org/works/32902354', 0, 191],
+  ['good', 'drop me a line', 'БН', 'AO3', 'He Xuan & Xie Lian', 'G, завершён, 1 336 слов, англ.', 'Хэ Сюань у домика Се Ляня ест булочки и язвит; вернувшийся Хуа Чэн швыряет в него окунем', 'https://archiveofourown.org/works/28049574', 0, 192],
+  ['good', 'you promise me heaven, then put me through hell', 'БН', 'AO3', 'джен', 'M, завершён, 4 189 слов, англ.', 'Пэй Мин клеит в чайной красавицу в красном — это Хуа Чэн в женском облике; откуда пошла легенда', 'https://archiveofourown.org/works/32157646', 0, 193],
+  ['good', 'Continental breakfast', 'БН', 'AO3', 'Hua Cheng & Yushi Huang', 'G, завершён, 3 517 слов, англ.', 'Повелительница Дождя — давняя подруга Хуа Чэна, сторожит Дом азарта, пока он встречает Се Ляня', 'https://archiveofourown.org/works/37878259', 0, 194],
+  ['good', 'here everything is quiet', 'БН', 'AO3', 'He Xuan & Xie Lian; He Xuan & Hua Cheng', 'G, завершён, 1 482 слова, англ.', 'Год на Тайцан: Хэ Сюань подкармливает огонёк-душу Хуа Чэна, Се Лянь ходит выведывать', 'https://archiveofourown.org/works/50932420', 0, 195],
+  ['good', 'Белое и красное', 'БН', 'AO3', 'Hua Cheng & Xie Lian', 'T, завершён, 1 273 слова, рус.', 'Се Лянь-Бедствие (ваша метка): оживляет своей кровью одну тихую душу с поля боя', 'https://archiveofourown.org/works/28701510', 0, 196],
+  ['good', 'The Strangling Past', 'БН', 'AO3', 'Mu Qing & Xie Lian', 'T, завершён, 3 861 слово, англ.', 'Постканон: на спарринге Жое странно льнёт к Му Цину, и всплывает, из чего она сделана; Му Цин злится и заботится делом', 'https://archiveofourown.org/works/64575337', 0, 197],
+  ['good', 'here comes the lord of lords', 'БН', 'AO3', 'Hua Cheng & Xie Lian', 'T, завершён, 3 310 слов, англ.', 'Се Лянь-Бедствие (ваша метка): печь Тунлу взрывается вместе с ним, Безликий Бай водит его как куклу, Хуа Чэн идёт следом', 'https://archiveofourown.org/works/24428746', 0, 198],
+  ['good', 'Not in Rivers, but in Drops', 'БН', 'AO3', 'Huā Chéng/Xiè Lián', 'M, завершён, 3 688 слов, англ.', '', 'https://archiveofourown.org/works/18330167', 0, 199],
+  ['good', 'Show Me Proof You Hear My Sound', 'AS', 'AO3', 'Ivan/Till (Alien Stage)', 'M, завершён, 6 405 слов, англ.', '', 'https://archiveofourown.org/works/95011766', 0, 200],
+  ['good', 'Стена', 'БН', 'AO3', 'Feng Xin/Mu Qing (Tian Guan Ci Fu)', 'G, завершён, 548 слов, рус.', '', 'https://archiveofourown.org/works/62516653', 0, 201],
+  ['good', 'Let Me Drown In You', 'AS', 'AO3', 'Ivan/Till (Alien Stage)', 'без рейтинга, в процессе (2 гл.), 2 331 слово, англ.', '', 'https://archiveofourown.org/works/95142631', 0, 202],
+  ['good', 'A Cure For Corrupted Memories', 'AS', 'AO3', 'Ivan/Till (Alien Stage)', 'T, в процессе (2 гл.), 2 503 слова, англ.', '', 'https://archiveofourown.org/works/95396791', 0, 203],
+  ['good', 'psychopomp', 'БН', 'AO3', 'Hua Cheng/Xie Lian (Tian Guan Ci Fu)', 'T, в процессе (27 гл.), 17 895 слов, англ.', '', 'https://archiveofourown.org/works/93648711', 0, 204],
+  ['good', 'Don\'t look at me with those eyes', 'БН', 'AO3', 'Feng Xin/Mu Qing (Tian Guan Ci Fu)', 'E, в процессе (3 гл.), 23 997 слов, англ.', '', 'https://archiveofourown.org/works/84696451', 0, 205],
+  ['good', 'Silent loyalty, the lying fate of the \"ideal world\"', 'БН', 'AO3', 'Hua Cheng/Xie Lian (Tian Guan Ci Fu)', 'G, в процессе (11 гл.), 8 966 слов, англ.', '', 'https://archiveofourown.org/works/93666131', 0, 206],
+  ['good', 'Xie Lian\'s adventure in Fu Gu town', 'БН', 'AO3', 'Hua Cheng/Xie Lian (Tian Guan Ci Fu)', 'T, завершён, 814 слов, англ.', '', 'https://archiveofourown.org/works/95525006', 0, 207],
+  ['good', 'Camping was such a bad idea', 'БН', 'AO3', 'Feng Xin/Mu Qing (Tian Guan Ci Fu)', 'без рейтинга, в процессе (1 гл.), 1 798 слов, англ.', '', 'https://archiveofourown.org/works/95107051', 0, 208],
+  ['good', 'Work Stage (Colleagues AU)', 'AS', 'AO3', 'Ivan/Till (Alien Stage)', 'T, в процессе (1 гл.), 1 769 слов, англ.', '', 'https://archiveofourown.org/works/95589081', 0, 209],
+  ['good', 'When you Left (and I stayed)', 'AS', 'AO3', 'Ivan/Till (Alien Stage)', 'G, завершён, 2 067 слов, англ.', '', 'https://archiveofourown.org/works/95143941', 0, 210],
+  ['good', 'Under your skin', 'БН', 'AO3', 'Feng Xin/Mu Qing (Tian Guan Ci Fu)', 'E, в процессе (2 гл.), 14 567 слов, англ.', '', 'https://archiveofourown.org/works/94568736', 0, 211],
+  ['good', 'Overtime', 'ВЧ', 'AO3', 'Kim Dokja/Yoo Joonghyuk', 'T, завершён, 26 555 слов, англ.', '', 'https://archiveofourown.org/works/34054720', 0, 214],
+  ['good', 'you will survive', 'ВЧ', 'AO3', 'Kim Dokja & Kim Dokja\'s Company', 'T, завершён, 15 555 слов, англ.', '', 'https://archiveofourown.org/works/44898397', 0, 215],
+  ['good', 'Хранить твой огонь', 'БН', 'AO3', 'джен', 'T, завершён, 8 687 слов, рус.', '', 'https://archiveofourown.org/works/22357174', 0, 216],
+  ['good', 'It takes three assholes to raise a child', 'БН', 'AO3', 'Ling Wen & Pei Ming & Shi Wudu', 'T, завершён, 2 349 слов, англ.', '', 'https://archiveofourown.org/works/21280520', 0, 217],
+  ['good', 'Маленькая глупость', 'AS', 'AO3', 'Ivan/Till (Alien Stage)', 'T, в процессе (10 гл.), 31 704 слова, рус.', '', 'https://archiveofourown.org/works/66185221', 0, 218],
+  ['good', 'Эдельвейс моих чувств, что расцвели благодаря тебе', 'AS', 'AO3', 'Ivan/Till (Alien Stage)', 'M, завершён, 12 082 слова, рус.', '', 'https://archiveofourown.org/works/91655241', 0, 219],
+  ['good', 'Subroutine', 'BL', 'AO3', 'джен', 'T, завершён, 4 587 слов, англ.', '', 'https://archiveofourown.org/works/14185941', 0, 220],
+  ['good', 'грозные южные боги то ли ругаются, то ли флиртуют, се лянь не понял', 'БН', 'AO3', 'Feng Xin/Mu Qing (Tian Guan Ci Fu)', 'M, завершён, 2 068 слов, рус.', '', 'https://archiveofourown.org/works/57847417', 0, 221],
+  ['good', 'The Student has not yet surpassed the Master', 'БН', 'AO3', 'джен', 'G, завершён, 1 826 слов, англ.', '', 'https://archiveofourown.org/works/67887836', 0, 222],
+  ['good', 'high upon the altar (oh, god, do you weep?)', 'БН', 'AO3', 'Hua Cheng/Xie Lian (Tian Guan Ci Fu)', 'M, завершён, 7 191 слов, англ.', '', 'https://archiveofourown.org/works/54070015', 0, 223],
+  ['good', 'Jealousy is a Bitch', 'БН', 'AO3', 'Feng Xin/Mu Qing (Tian Guan Ci Fu)', 'T, завершён, 3 117 слов, англ.', '', 'https://archiveofourown.org/works/26662846', 0, 224],
+  ['good', 'На пороге смерти', 'БН', 'AO3', 'Huā Chéng/Xiè Lián; Fēng Xìn/Mù Qíng', 'T, завершён, 2 710 слов, рус.', '', 'https://archiveofourown.org/works/50099458', 0, 225],
+  ['good', 'Даровать тебе сыновей, Богиня Сюанчжэнь?', 'БН', 'AO3', 'Feng Xin/Mu Qing (Tian Guan Ci Fu)', 'M, завершён, 1 744 слов, рус.', '', 'https://archiveofourown.org/works/45349048', 0, 226],
+  ['good', 'Шекспиру и не снилось', 'БН', 'AO3', 'Feng Xin/Mu Qing (Tian Guan Ci Fu)', 'T, завершён, 2 189 слов, рус.', '', 'https://archiveofourown.org/works/79425321', 0, 227],
+  ["good", "Heels, Lies, and Love", "ВЧ", "AO3", "Ким Докча / Ю Джунхёк", "T, в процессе, 11/13 гл., 80 002 слов, англ.", "", "https://archiveofourown.org/works/93180971", 0, 228, "velvet_witch"],
+  ["good", "Tales from r/IndustrialComplex", "ВЧ", "AO3", "Джен", "T, в процессе, 1/? гл., 1 652 слов, англ.", "", "https://archiveofourown.org/works/96036961", 0, 229, "Steelfeathers"],
+  ["original-candidates", "Сердце непогоды", "original", "Author.Today", "", "Историческое фэнтези · детектив · завершён · Платно", "Судмедэксперт и сыщик расследуют загадочную смерть в альтернативном Петрограде. Юст и порядок чувств пока неясны.", "https://author.today/work/412060", 0, 231, "Дарья Кузнецова"],
+  ["original-candidates", "Проклятый артефакт", "original", "ПродаМан", "", "Детективное фэнтези · завершён · Платно", "Ведьма помогает разыскать артефакт в обмен на помощь с проклятием. По открытому фрагменту юст не подтверждён.", "https://prodaman.ru/Viola-Redzh/books/Proklyatyj-artefakt", 0, 232, "Виола Редж"],
+  ["original-candidates", "Леди не умирают", "original", "Author.Today", "", "Магический детектив · завершён · Платно", "Некромантка и жрец выясняют, почему умершие сразу встают. Юст и порядок чувств в доступных главах не установлены.", "https://author.today/work/660114", 0, 233, "Григорий Павленко"],
+  ["original-candidates", "Год до смерти", "original", "Author.Today", "", "Историческое фэнтези · детектив · в процессе", "Мэри возвращается в начало 1894 года после каждой гибели и ищет убийцу. В 18 прочитанных главах видны доверие и симпатия.", "https://author.today/work/660316", 0, 234, "Мари Ренард"],
+  ["good", "2084", "original", "Wattpad", "", "Научно-фантастический слоубёрн · в процессе (45 частей, обновлено 19.11.2026) · 18+", "Город тихих войн: над дождливыми улицами — кафе и музыка, под ними — арены наёмников и борьба древних династий. Всё начинается с незнакомца, слушающего из угла комнаты.", "https://www.wattpad.com/story/409065610", 0, 237, "Erasmus"],
+  ["good", "Brown Mountain Lights", "original", "AO3", "", "Научно-фантастический детектив · завершено · 9 глав", "В участок приходит человек и заявляет о собственном убийстве. Шериф Эрин О’Мэлли вместе с приезжим учёным пытается разгадать тайну горы Браун.", "https://archiveofourown.org/works/86777596", 0, 236, "Green_Quill"],
+];
+// Each fic keeps its number for good: removed fics leave gaps, new ones get the next free numbers.
+const NUM = new Map(F.map((f) => [f, f[9]]));
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let site = 'all';
+function render(filter) {
+  const root = document.getElementById('sections');
+  root.innerHTML = SECTIONS.map((sec) => {
+    const rows = F.filter((f) => f[0] === sec.id && (filter === 'all' || f[2] === filter) && (site === 'all' || (site === 'AO3' ? f[3] === 'AO3' : f[3] !== 'AO3')));
+    if (sec.id === 'good') rows.sort((a, b) => Number(b[2] === 'original') - Number(a[2] === 'original'));
+    if (!rows.length && (sec.id === 'original-candidates' || filter === 'original')) return '';
+    const showPairing = filter !== 'original' && rows.some((f) => f[2] !== 'original');
+    const body = rows.length
+      ? `<div class="table-box"><table><thead><tr><th class="n">№</th><th>Название</th><th>Фандом</th><th>Сайт</th>${showPairing ? '<th>Пейринг</th>' : ''}<th>Рейтинг, статус, объём</th></tr></thead><tbody>${rows.map((f) => `<tr><td class="n">${NUM.get(f)}</td><td class="t"><a href="${esc(f[7])}" target="_blank" rel="noopener">${esc(f[1])}</a>${f[10] ? `<br><small>${esc(f[10])}</small>` : ''}${f[2] === 'original' && f[6] ? `<br><small>${esc(f[6])}</small>` : ''}</td><td class="f">${FANDOMS[f[2]]}</td><td class="s">${esc(f[3])}</td>${showPairing ? `<td>${f[2] === 'original' ? '' : esc(f[4])}</td>` : ''}<td class="m">${esc(f[5])}</td></tr>`).join('')}</tbody></table></div>`
+      : '<p class="empty">В этом фандоме таких нет.</p>';
+    return `<section aria-labelledby="h-${sec.id}"><div class="sec-head"><h2 id="h-${sec.id}">${sec.title}</h2><span class="pill ${sec.pill}">${sec.label}</span><span class="count">${rows.length}</span></div><p class="note">${sec.note}</p>${body}</section>`;
+  }).join('');
+}
+let current = 'all';
+try { current = localStorage.getItem('fandom') || 'all'; } catch {}
+if (current !== 'all' && !FANDOMS[current]) current = 'all';
+function select(f) {
+  current = f;
+  document.querySelectorAll('.chip:not(.site)').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.f === f)));
+  try { localStorage.setItem('fandom', f); } catch {}
+  render(f);
+}
+document.querySelectorAll('.chip:not(.site)').forEach((b) => b.addEventListener('click', () => select(b.dataset.f)));
+document.querySelectorAll('.chip.site').forEach((b) => b.addEventListener('click', () => {
+  site = b.dataset.s;
+  document.querySelectorAll('.chip.site').forEach((c) => c.setAttribute('aria-pressed', String(c === b)));
+  render(current);
+}));
+select(current);
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a5e8ac62498fdcb2',t:'MTc5NTM1ODI1OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a5e8ac62498fdcb2',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
